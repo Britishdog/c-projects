@@ -1,10 +1,9 @@
-//ALIGNMENT IS A KNOWN ISSUE
-
-#include <stdio.h>
 #include <stdint.h>
 #include <stddef.h>
 #define SIZE 256
 
+//these are just for debug
+#include <stdio.h>
 #include <time.h>
 #include <stdlib.h>
 #include <inttypes.h>
@@ -19,7 +18,7 @@ void *pool_alloc(size_t bytes);
 void pool_free(void *pointer);
 void flushBuffer(void);
 
-void flushBuffer(void){
+void flushBuffer(void){//entirely for debug too, used in main()
 	signed int trash=0;
 	while( (trash=getchar()) !='\n' && trash!=EOF){}
 }
@@ -38,6 +37,7 @@ void updateFirst(void){
 }
 
 void *pool_alloc(size_t bytes) {
+	//finds first space that matches the asked size
 	uint16_t *heapRead=firstSpace;
 	void *returnPointer=NULL;
 	size_t byteCount=0;
@@ -74,8 +74,8 @@ void *pool_alloc(size_t bytes) {
 }
 
 void pool_free(void *pointer) {
-	//if the freed pointer is not a real one pool_alloc handed out is not defined, and will cause problems later.
-	//what is in heap stays there.
+	//it is undefined what happens if you try to free something not allocated before, or freeing more than once the same pointer. Most probably nothing, but i cant guarantee it. 
+	// heap[] is not "zeroed"
 	uint8_t *cursor=heap;
 	size_t i=0;
 	for(i=0; i<SIZE&&pointer!=NULL; i++) {
@@ -128,12 +128,8 @@ int main(void) {
 				default:
 				break;
 			}
-			if(heapBlock[i]>SIZE-1) {
-				printf("%zu pass\n\n, %p heap\n\n, %" PRIu16 " space.", i, &heap[i], heapBlock[i]);
-				return 99;
-			}
 		}
-		printf("%p, heap address.\n", &heap[i]);
+		/*printf("%p, heap address.\n", &heap[i]);*///not useful information
 	}
 	printf("\n");
 	for(int i=0; i<SIZE; i++) {
@@ -147,7 +143,7 @@ int main(void) {
 	printf("\n");
 	printf("\n");
 	printf("Seed:%u", seed);
-	printf("\n Allocations:%d\n", allocs);
+	printf("\nAllocations:%d\n", allocs);
 	size_t ptrFree=0;
 	do{
 		printf("Enter a number from %d to %d(array size) to free, %d for NULL pointer. %d to end\n",0, SIZE-1, SIZE, SIZE+1);
